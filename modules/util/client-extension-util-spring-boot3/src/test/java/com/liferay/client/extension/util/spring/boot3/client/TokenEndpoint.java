@@ -5,6 +5,7 @@
 
 package com.liferay.client.extension.util.spring.boot3.client;
 
+import com.sun.net.httpserver.Headers;
 import com.sun.net.httpserver.HttpExchange;
 import com.sun.net.httpserver.HttpServer;
 
@@ -66,11 +67,9 @@ public class TokenEndpoint {
 	}
 
 	private void _handleResource(HttpExchange httpExchange) throws IOException {
-		_authorizations.add(
-			httpExchange.getRequestHeaders(
-			).getFirst(
-				"Authorization"
-			));
+		Headers headers = httpExchange.getRequestHeaders();
+
+		_authorizations.add(headers.getFirst("Authorization"));
 
 		_respond(httpExchange, "text/plain", "ok");
 	}
@@ -85,10 +84,9 @@ public class TokenEndpoint {
 
 		Map<String, String> parameters = _parseForm(body);
 
-		String authorization = httpExchange.getRequestHeaders(
-		).getFirst(
-			"Authorization"
-		);
+		Headers headers = httpExchange.getRequestHeaders();
+
+		String authorization = headers.getFirst("Authorization");
 
 		if (authorization != null) {
 			parameters.put("Authorization", authorization);
@@ -128,10 +126,9 @@ public class TokenEndpoint {
 
 		byte[] bytes = body.getBytes(StandardCharsets.UTF_8);
 
-		httpExchange.getResponseHeaders(
-		).add(
-			"Content-Type", contentType
-		);
+		Headers headers = httpExchange.getResponseHeaders();
+
+		headers.add("Content-Type", contentType);
 
 		httpExchange.sendResponseHeaders(200, bytes.length);
 

@@ -96,20 +96,20 @@ public class LiferayOAuth2ClientConfigurationClientSecretPostTest {
 				delegatingOAuth2AuthorizedClientProvider,
 				"authorizedClientProviders");
 
-		Object accessTokenResponseClient = ReflectionTestUtils.getField(
-			authorizedClientProviders.get(0), "accessTokenResponseClient");
-
-		Assert.assertEquals(
-			authorizedClientProviders.toString(), 1,
-			authorizedClientProviders.size());
-
 		Object defaultAccessTokenResponseClient = ReflectionTestUtils.getField(
 			new ClientCredentialsOAuth2AuthorizedClientProvider(),
 			"accessTokenResponseClient");
 
+		Object accessTokenResponseClient = ReflectionTestUtils.getField(
+			authorizedClientProviders.get(0), "accessTokenResponseClient");
+
 		Assert.assertEquals(
 			defaultAccessTokenResponseClient.getClass(),
 			accessTokenResponseClient.getClass());
+
+		Assert.assertEquals(
+			authorizedClientProviders.toString(), 1,
+			authorizedClientProviders.size());
 	}
 
 	@Test
@@ -169,13 +169,13 @@ public class LiferayOAuth2ClientConfigurationClientSecretPostTest {
 	}
 
 	private void _assertClientSecretPost(Map<String, String> tokenRequest) {
+		Assert.assertNull(tokenRequest.get("Authorization"));
+		Assert.assertNull(tokenRequest.get("client_assertion"));
+		Assert.assertEquals("id-able", tokenRequest.get("client_id"));
+		Assert.assertEquals("secret-able", tokenRequest.get("client_secret"));
 		Assert.assertEquals(
 			tokenRequest.toString(), "client_credentials",
 			tokenRequest.get("grant_type"));
-		Assert.assertEquals("id-able", tokenRequest.get("client_id"));
-		Assert.assertEquals("secret-able", tokenRequest.get("client_secret"));
-		Assert.assertNull(tokenRequest.get("client_assertion"));
-		Assert.assertNull(tokenRequest.get("Authorization"));
 	}
 
 	private static TokenEndpoint _tokenEndpoint;

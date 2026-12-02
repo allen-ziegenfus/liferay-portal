@@ -408,10 +408,10 @@ public class LiferayOAuth2ClientConfiguration {
 		try {
 			String pem = Files.readString(path);
 
-			byte[] bytes = Base64.getMimeDecoder(
-			).decode(
-				pem.replaceAll("-----[A-Z ]+-----", "")
-			);
+			Base64.Decoder decoder = Base64.getMimeDecoder();
+
+			byte[] bytes = decoder.decode(
+				pem.replaceAll("-----[A-Z ]+-----", ""));
 
 			KeyFactory keyFactory = KeyFactory.getInstance("RSA");
 
