@@ -5,6 +5,7 @@
 
 package com.liferay.client.extension.util.spring.boot3.client;
 
+import com.nimbusds.jose.JWSHeader;
 import com.nimbusds.jose.crypto.RSASSAVerifier;
 import com.nimbusds.jwt.JWTClaimsSet;
 import com.nimbusds.jwt.SignedJWT;
@@ -66,9 +67,9 @@ public class LiferayOAuth2ClientConfigurationPrivateKeyJWTTest {
 
 		Path path = Files.createTempDirectory("oauth2-private-key");
 
-		Base64.Encoder encoder = Base64.getMimeEncoder();
-
 		PrivateKey privateKey = _keyPair.getPrivate();
+
+		Base64.Encoder encoder = Base64.getMimeEncoder();
 
 		String pem = encoder.encodeToString(privateKey.getEncoded());
 
@@ -166,8 +167,8 @@ public class LiferayOAuth2ClientConfigurationPrivateKeyJWTTest {
 
 	@Test
 	public void testWebClient() throws Exception {
-		_get("able-secret");
-		_get("baker-key");
+		_assertGetResource("able-secret");
+		_assertGetResource("baker-key");
 
 		List<Map<String, String>> tokenRequests =
 			_tokenEndpoint.getTokenRequests();
@@ -199,55 +200,16 @@ public class LiferayOAuth2ClientConfigurationPrivateKeyJWTTest {
 		Map<String, String> tokenRequest, String clientId,
 		String clientSecret) {
 
-		Assert.assertEquals(
-			tokenRequest.toString(), "client_credentials",
-			tokenRequest.get("grant_type"));
+		Assert.assertNull(tokenRequest.get("Authorization"));
+		Assert.assertNull(tokenRequest.get("client_assertion"));
 		Assert.assertEquals(clientId, tokenRequest.get("client_id"));
 		Assert.assertEquals(clientSecret, tokenRequest.get("client_secret"));
-		Assert.assertNull(tokenRequest.get("client_assertion"));
-		Assert.assertNull(tokenRequest.get("Authorization"));
-	}
-
-	private void _assertPrivateKeyJWT(
-			Map<String, String> tokenRequest, String clientId)
-		throws Exception {
-
 		Assert.assertEquals(
 			tokenRequest.toString(), "client_credentials",
 			tokenRequest.get("grant_type"));
-		Assert.assertEquals(clientId, tokenRequest.get("client_id"));
-		Assert.assertNull(tokenRequest.get("client_secret"));
-		Assert.assertNull(tokenRequest.get("Authorization"));
-		Assert.assertEquals(
-			"urn:ietf:params:oauth:client-assertion-type:jwt-bearer",
-			tokenRequest.get("client_assertion_type"));
-
-		SignedJWT signedJWT = SignedJWT.parse(
-			tokenRequest.get("client_assertion"));
-
-		Assert.assertTrue(
-			signedJWT.verify(
-				new RSASSAVerifier((RSAPublicKey)_keyPair.getPublic())));
-		Assert.assertNotNull(
-			signedJWT.getHeader(
-			).getKeyID());
-
-		JWTClaimsSet jwtClaimsSet = signedJWT.getJWTClaimsSet();
-
-		Assert.assertEquals(
-			List.of(_tokenEndpoint.getURL() + "/o/oauth2/token"),
-			jwtClaimsSet.getAudience());
-		Assert.assertEquals(clientId, jwtClaimsSet.getIssuer());
-		Assert.assertEquals(clientId, jwtClaimsSet.getSubject());
-		Assert.assertNotNull(jwtClaimsSet.getJWTID());
-		Assert.assertTrue(
-			jwtClaimsSet.getExpirationTime(
-			).after(
-				new Date()
-			));
 	}
 
-	private void _get(String externalReferenceCode) {
+	private void _assertGetResource(String externalReferenceCode) {
 		Assert.assertEquals(
 			"ok",
 			_webClient.get(
@@ -260,6 +222,46 @@ public class LiferayOAuth2ClientConfigurationPrivateKeyJWTTest {
 			).bodyToMono(
 				String.class
 			).block());
+	}
+
+	private void _assertPrivateKeyJWT(
+			Map<String, String> tokenRequest, String clientId)
+		throws Exception {
+
+		Assert.assertNull(tokenRequest.get("Authorization"));
+		Assert.assertEquals(
+			"urn:ietf:params:oauth:client-assertion-type:jwt-bearer",
+			tokenRequest.get("client_assertion_type"));
+		Assert.assertEquals(clientId, tokenRequest.get("client_id"));
+		Assert.assertNull(tokenRequest.get("client_secret"));
+		Assert.assertEquals(
+			tokenRequest.toString(), "client_credentials",
+			tokenRequest.get("grant_type"));
+
+		SignedJWT signedJWT = SignedJWT.parse(
+			tokenRequest.get("client_assertion"));
+
+		Assert.assertTrue(
+			signedJWT.verify(
+				new RSASSAVerifier((RSAPublicKey)_keyPair.getPublic())));
+
+		JWSHeader jwsHeader = signedJWT.getHeader();
+
+		Assert.assertNotNull(jwsHeader.getKeyID());
+
+		JWTClaimsSet jwtClaimsSet = signedJWT.getJWTClaimsSet();
+
+		Assert.assertEquals(
+			List.of(_tokenEndpoint.getURL() + "/o/oauth2/token"),
+			jwtClaimsSet.getAudience());
+
+		Date expirationTime = jwtClaimsSet.getExpirationTime();
+
+		Assert.assertTrue(expirationTime.after(new Date()));
+
+		Assert.assertEquals(clientId, jwtClaimsSet.getIssuer());
+		Assert.assertNotNull(jwtClaimsSet.getJWTID());
+		Assert.assertEquals(clientId, jwtClaimsSet.getSubject());
 	}
 
 	private static KeyPair _keyPair;
