@@ -46,6 +46,16 @@
 					],
 					"type": "object"
 				},
+				"hashify": {
+					"properties": {
+						"hashify": {
+							"default": true,
+							"description": "Whether to serve the files referenced by this client extension's URL properties under content-hashed names. When true, the build renames each file with a hash of its content (for example, css/main.css becomes css/main.<hash>.css), rewrites relative CSS @import statements to the hashed names, and references the hashed files in the generated configuration. A JavaScript file that another file imports by name is not renamed: hash it in the bundler instead. Set it to false to keep the original file names.",
+							"type": "boolean"
+						}
+					},
+					"type": "object"
+				},
 				"url": {
 					"properties": {
 						"url": {
@@ -128,6 +138,9 @@
 				"customElement": {
 					"allOf": [
 						{
+							"$ref": "#/definitions/propertySets/properties/hashify"
+						},
+						{
 							"properties": {
 								"cssURLs": {
 									"$ref": "#/definitions/datatypes/properties/uniqueStringArray"
@@ -184,6 +197,9 @@
 				"editorConfigContributor": {
 					"allOf": [
 						{
+							"$ref": "#/definitions/propertySets/properties/hashify"
+						},
+						{
 							"$ref": "#/definitions/propertySets/properties/url"
 						}
 					],
@@ -191,6 +207,9 @@
 				},
 				"fdsCellRenderer": {
 					"allOf": [
+						{
+							"$ref": "#/definitions/propertySets/properties/hashify"
+						},
 						{
 							"$ref": "#/definitions/propertySets/properties/url"
 						}
@@ -200,6 +219,9 @@
 				"fdsFilter": {
 					"allOf": [
 						{
+							"$ref": "#/definitions/propertySets/properties/hashify"
+						},
+						{
 							"$ref": "#/definitions/propertySets/properties/url"
 						}
 					],
@@ -207,6 +229,9 @@
 				},
 				"fdsVisualizationMode": {
 					"allOf": [
+						{
+							"$ref": "#/definitions/propertySets/properties/hashify"
+						},
 						{
 							"$ref": "#/definitions/propertySets/properties/url"
 						},
@@ -223,6 +248,9 @@
 				},
 				"globalCSS": {
 					"allOf": [
+						{
+							"$ref": "#/definitions/propertySets/properties/hashify"
+						},
 						{
 							"$ref": "#/definitions/propertySets/properties/url"
 						},
@@ -242,6 +270,9 @@
 				},
 				"globalJS": {
 					"allOf": [
+						{
+							"$ref": "#/definitions/propertySets/properties/hashify"
+						},
 						{
 							"$ref": "#/definitions/propertySets/properties/url"
 						},
@@ -302,6 +333,9 @@
 				},
 				"jsImportMapsEntry": {
 					"allOf": [
+						{
+							"$ref": "#/definitions/propertySets/properties/hashify"
+						},
 						{
 							"$ref": "#/definitions/propertySets/properties/url"
 						},
@@ -435,6 +469,9 @@
 				"themeCSS": {
 					"allOf": [
 						{
+							"$ref": "#/definitions/propertySets/properties/hashify"
+						},
+						{
 							"properties": {
 								"clayRTLURL": {
 									"type": "string"
@@ -464,6 +501,9 @@
 				"themeFavicon": {
 					"allOf": [
 						{
+							"$ref": "#/definitions/propertySets/properties/hashify"
+						},
+						{
 							"$ref": "#/definitions/propertySets/properties/url"
 						}
 					],
@@ -471,6 +511,9 @@
 				},
 				"themeSpritemap": {
 					"allOf": [
+						{
+							"$ref": "#/definitions/propertySets/properties/hashify"
+						},
 						{
 							"$ref": "#/definitions/propertySets/properties/url"
 						}

@@ -26,6 +26,7 @@ import com.liferay.gradle.plugins.workspace.WorkspaceExtension;
 import com.liferay.gradle.plugins.workspace.WorkspacePlugin;
 import com.liferay.gradle.plugins.workspace.internal.client.extension.ClientExtension;
 import com.liferay.gradle.plugins.workspace.internal.client.extension.ClientExtensionDescriptor;
+import com.liferay.gradle.plugins.workspace.internal.client.extension.ClientExtensionHashifier;
 import com.liferay.gradle.plugins.workspace.internal.client.extension.NodeBuildConfigurer;
 import com.liferay.gradle.plugins.workspace.internal.client.extension.ThemeCSSTypeConfigurer;
 import com.liferay.gradle.plugins.workspace.internal.util.GradleUtil;
@@ -975,6 +976,11 @@ public class ClientExtensionProjectConfigurator
 								createClientExtensionConfigTask =
 									createClientExtensionConfigTaskProvider.
 										get();
+
+							ClientExtensionHashifier.hashify(
+								new File(copy1.getDestinationDir(), "static"),
+								createClientExtensionConfigTask.
+									getClientExtensions());
 
 							TaskOutputs taskOutputs =
 								createClientExtensionConfigTask.getOutputs();

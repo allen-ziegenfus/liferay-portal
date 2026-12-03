@@ -20,6 +20,7 @@ import com.google.common.collect.Sets;
 import com.liferay.gradle.plugins.workspace.configurator.ClientExtensionProjectConfigurator;
 import com.liferay.gradle.plugins.workspace.internal.client.extension.ClientExtension;
 import com.liferay.gradle.plugins.workspace.internal.client.extension.ClientExtensionDescriptor;
+import com.liferay.gradle.plugins.workspace.internal.client.extension.ClientExtensionHashifier;
 import com.liferay.gradle.plugins.workspace.internal.util.GradleUtil;
 import com.liferay.gradle.plugins.workspace.internal.util.JsonNodeUtil;
 import com.liferay.gradle.plugins.workspace.internal.util.StringUtil;
@@ -162,6 +163,8 @@ public class CreateClientExtensionConfigTask extends DefaultTask {
 			if (Objects.equals(
 					clientExtension.getClassification(), "frontend")) {
 
+				_replaceURLsWithHashedURLs(clientExtension);
+
 				_expandWildcards(clientExtension.typeSettings);
 
 				pluginPackageProperties.put(
@@ -250,6 +253,11 @@ public class CreateClientExtensionConfigTask extends DefaultTask {
 	@OutputFile
 	public File getClientExtensionConfigFile() {
 		return GradleUtil.toFile(_project, _clientExtensionConfigFile);
+	}
+
+	@Internal
+	public Set<ClientExtension> getClientExtensions() {
+		return _clientExtensions;
 	}
 
 	@Internal
@@ -838,6 +846,26 @@ public class CreateClientExtensionConfigTask extends DefaultTask {
 					String.format("Unable to read file %s", file));
 			}
 		}
+	}
+
+	private void _replaceURLsWithHashedURLs(ClientExtension clientExtension) {
+		File staticDir = new File(
+			new File(_project.getBuildDir(), _buildDir), "static");
+
+		for (String key :
+				ClientExtensionHashifier.getURLKeys(clientExtension.type)) {
+
+			Object hashedValue = ClientExtensionHashifier.getHashedValue(
+				staticDir, clientExtension, key);
+
+			if (hashedValue == null) {
+				continue;
+			}
+
+			clientExtension.typeSettings.put(key, hashedValue);
+		}
+
+		clientExtension.typeSettings.remove("hashify");
 	}
 
 	private void _setLiferayVirtualInstanceId(
