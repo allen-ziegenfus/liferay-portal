@@ -1,0 +1,46 @@
+task runGradleTest
+
+runGradleTest {
+	dependsOn ":client-extension:createClientExtensionConfig"
+
+	doLast {
+		Project clientExtensionProject = project(":client-extension")
+
+		File clientExtensionBuildDir = new File(clientExtensionProject.buildDir, "liferay-client-extension-build")
+
+		File staticDir = new File(clientExtensionBuildDir, "static")
+
+		String baseCSSFileName = "base.4e2c211d126d2c7f366da2896f855d84a4ef4ec6.css"
+		String faviconFileName = "favicon.651f833c07aef3c91608d34f8fccdd3775433ee.ico"
+		String globalCSSFileName = "global.688256db4145ad066ce280f3c39a77df8b611f6d.css"
+		String resetCSSFileName = "reset.9d470d55c8e57b074de2fa7b336545c6ce048de0.css"
+
+		assert new File(staticDir, "css/base.css").exists()
+		assert !new File(staticDir, "css/global.css").exists()
+		assert !new File(staticDir, "css/vendor/reset.css").exists()
+		assert !new File(staticDir, "favicon.ico").exists()
+
+		assert new File(staticDir, "css/${baseCSSFileName}").exists()
+		assert new File(staticDir, "css/vendor/${resetCSSFileName}").exists()
+		assert new File(staticDir, faviconFileName).exists()
+
+		File globalCSSFile = new File(staticDir, "css/${globalCSSFileName}")
+
+		assert globalCSSFile.exists()
+
+		String globalCSS = globalCSSFile.text
+
+		assert globalCSS.contains("@import \"${baseCSSFileName}\";")
+		assert globalCSS.contains("@import url(\"vendor/${resetCSSFileName}\");")
+		assert globalCSS.contains("@import \"https://www.example.com/fonts.css\";")
+
+		File clientExtensionConfigJsonFile = new File(clientExtensionBuildDir, "client-extension.client-extension-config.json")
+
+		String clientExtensionConfigJson = clientExtensionConfigJsonFile.text
+
+		assert clientExtensionConfigJson.contains("url=css/${globalCSSFileName}")
+		assert clientExtensionConfigJson.contains("url=css/base.css\"")
+		assert clientExtensionConfigJson.contains("url=${faviconFileName}?v=1")
+		assert !clientExtensionConfigJson.contains("\"hashify")
+	}
+}

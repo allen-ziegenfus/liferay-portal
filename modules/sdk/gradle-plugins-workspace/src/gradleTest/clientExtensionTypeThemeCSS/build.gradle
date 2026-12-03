@@ -1,5 +1,3 @@
-import com.liferay.gradle.util.FileUtil
-
 import groovy.json.JsonSlurper
 
 task runGradleTest
@@ -31,15 +29,30 @@ runGradleTest {
 
 			String typeSettings = String.valueOf(value.get("typeSettings"))
 
-			assert typeSettings.contains("clayRTLURL=css/clay_rtl.css")
-			assert typeSettings.contains("clayURL=css/clay.css")
-			assert typeSettings.contains("mainRTLURL=css/main_rtl.css")
-			assert typeSettings.contains("mainURL=css/main.css")
+			assert typeSettings =~ /clayRTLURL=css\/clay_rtl\.[0-9a-f]{32,40}\.css/
+			assert typeSettings =~ /clayURL=css\/clay\.[0-9a-f]{32,40}\.css/
+			assert typeSettings =~ /mainRTLURL=css\/main_rtl\.[0-9a-f]{32,40}\.css/
+			assert typeSettings =~ /mainURL=css\/main\.[0-9a-f]{32,40}\.css/
 
 			Project clientExtensionProject = project(":theme-css-with-rtl-css-properties")
 
-			assert FileUtil.exists(clientExtensionProject, "build/liferay-client-extension-build/static/css/clay_rtl.css")
-			assert FileUtil.exists(clientExtensionProject, "build/liferay-client-extension-build/static/css/main_rtl.css")
+			File cssDir = clientExtensionProject.file("build/liferay-client-extension-build/static/css")
+
+			List<String> cssFileNames = cssDir.list().findAll {
+				it.endsWith(".css")
+			}
+
+			["clay", "clay_rtl", "main", "main_rtl"].each {
+				String baseName ->
+
+				List<String> hashedCSSFileNames = cssFileNames.findAll {
+					it.matches(baseName + "\\.[0-9a-f]{32,40}\\.css")
+				}
+
+				assert hashedCSSFileNames.size() == 1
+
+				assert !cssFileNames.contains(baseName + ".css")
+			}
 		}
 
 		_testClientExtensionConfigJSON("theme-css-without-frontend-token-definition-json") {

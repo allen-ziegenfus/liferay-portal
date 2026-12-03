@@ -1,0 +1,22 @@
+assemble:
+    -   from: assets
+        into: static
+auto-hashify-custom-element:
+    cssURLs:
+        -   element/style.css
+    htmlElementName: auto-hashify-custom-element
+    name: Auto Hashify Custom Element
+    type: customElement
+    urls:
+        -   element/runtime.js
+        -   element/main.js
+    useESM: true
+auto-hashify-global-js:
+    name: Auto Hashify Global JS
+    type: globalJS
+    url: js/main.js
+auto-hashify-js-import-maps-entry:
+    bareSpecifier: auto-hashify
+    name: Auto Hashify JS Import Maps Entry
+    type: jsImportMapsEntry
+    url: js/library.js

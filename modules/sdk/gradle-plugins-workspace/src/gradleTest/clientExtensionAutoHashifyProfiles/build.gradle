@@ -1,0 +1,24 @@
+task runGradleTest
+
+runGradleTest {
+	dependsOn ":client-extension:deployDev"
+
+	doLast {
+		Project clientExtensionProject = project(":client-extension")
+
+		File clientExtensionBuildDir = new File(clientExtensionProject.buildDir, "liferay-client-extension-build")
+
+		File clientExtensionConfigJsonFile = new File(clientExtensionBuildDir, "client-extension.client-extension-config.json")
+
+		String clientExtensionConfigJson = clientExtensionConfigJsonFile.text
+
+		assert clientExtensionConfigJson =~ /url=css\/global-dev\.[0-9a-f]{32,40}\.css/
+		assert clientExtensionConfigJson.contains("url=favicon.ico\"")
+		assert !clientExtensionConfigJson.contains("\"hashify")
+
+		File staticDir = new File(clientExtensionBuildDir, "static")
+
+		assert new File(staticDir, "favicon.ico").exists()
+		assert !new File(staticDir, "css/global-dev.css").exists()
+	}
+}

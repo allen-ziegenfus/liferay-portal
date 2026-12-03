@@ -30,14 +30,18 @@ runGradleTest {
 
 			zipFile.withCloseable {
 
-				for (String fileName in ["result/clay.css", "result/clay_rtl.css", "result/main.css", "result/main_rtl.css"]) {
-					File expectedFile = file(fileName)
+				for (String baseName in ["clay", "main"]) {
+					ZipEntry zipEntry = zipFile.entries().find {
+						it.name.matches("static/css/" + baseName + "\\.[0-9a-f]{32,40}\\.css")
+					}
 
-					String zipEntryName = "static/css/" + fileName.substring(fileName.indexOf('/') + 1)
+					assert zipEntry != null : baseName
 
-					ZipEntry zipEntry = zipFile.getEntry(zipEntryName)
+					assert zipFile.getEntry("static/css/" + baseName + ".css") == null
+				}
 
-					assert zipEntry != null : zipEntryName
+				for (String baseName in ["clay_rtl", "main_rtl"]) {
+					assert zipFile.getEntry("static/css/" + baseName + ".css") != null : baseName
 				}
 			}
 		}

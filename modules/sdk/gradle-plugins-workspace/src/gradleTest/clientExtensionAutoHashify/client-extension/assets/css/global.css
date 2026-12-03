@@ -1,0 +1,7 @@
+@import "base.css";
+@import url("vendor/reset.css");
+@import "https://www.example.com/fonts.css";
+
+body {
+	color: red;
+}

@@ -1,0 +1,12 @@
+assemble:
+    -   from: assets
+        into: static
+auto-hashify-global-css:
+    name: Auto Hashify Global CSS
+    type: globalCSS
+    url: css/global-dev.css
+auto-hashify-theme-favicon:
+    hashify: false
+    name: Auto Hashify Theme Favicon
+    type: themeFavicon
+    url: favicon.ico

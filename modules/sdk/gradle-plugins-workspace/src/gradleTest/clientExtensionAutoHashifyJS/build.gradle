@@ -1,0 +1,40 @@
+task runGradleTest
+
+runGradleTest {
+	dependsOn ":client-extension:createClientExtensionConfig"
+
+	doLast {
+		Project clientExtensionProject = project(":client-extension")
+
+		File clientExtensionBuildDir = new File(clientExtensionProject.buildDir, "liferay-client-extension-build")
+
+		File staticDir = new File(clientExtensionBuildDir, "static")
+
+		List<String> fileNames = []
+
+		staticDir.eachFileRecurse(groovy.io.FileType.FILES) {
+			fileNames.add(staticDir.toPath().relativize(it.toPath()).toString())
+		}
+
+		assert fileNames.contains("element/main.js")
+		assert fileNames.contains("js/lazy-B7x9Qa2k.js")
+		assert fileNames.contains("js/main.js.map")
+		assert fileNames.contains("js/vendor-C-i51u5j.js")
+
+		assert !fileNames.contains("element/runtime.js")
+		assert !fileNames.contains("element/style.css")
+		assert !fileNames.contains("js/library.js")
+		assert !fileNames.contains("js/main.js")
+
+		assert fileNames.count {
+			it.matches("element/main\\.[0-9a-f]{32,40}\\.js")
+		} == 0
+
+		String clientExtensionConfigJson = new File(clientExtensionBuildDir, "client-extension.client-extension-config.json").text
+
+		assert clientExtensionConfigJson =~ /url=js\/main\.[0-9a-f]{32,40}\.js/
+		assert clientExtensionConfigJson =~ /url=js\/library\.[0-9a-f]{32,40}\.js/
+		assert clientExtensionConfigJson =~ /urls=element\/runtime\.[0-9a-f]{32,40}\.js\\nelement\/main\.js/
+		assert clientExtensionConfigJson =~ /cssURLs=element\/style\.[0-9a-f]{32,40}\.css/
+	}
+}
