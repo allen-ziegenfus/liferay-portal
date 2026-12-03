@@ -21,6 +21,21 @@ import org.gradle.api.file.FileCopyDetails;
  */
 public class HashifyAction implements Action<FileCopyDetails> {
 
+	public static String getHashedFileName(
+		String fileName, HashValue hashValue) {
+
+		int index = fileName.lastIndexOf('.');
+
+		if (index == -1) {
+			return fileName + '.' + hashValue.asHexString();
+		}
+
+		String extension = fileName.substring(index + 1);
+		String shortFileName = fileName.substring(0, index);
+
+		return shortFileName + '.' + hashValue.asHexString() + '.' + extension;
+	}
+
 	public HashifyAction(String fileNameGlob) {
 		FileSystem fileSystem = FileSystems.getDefault();
 
@@ -33,24 +48,10 @@ public class HashifyAction implements Action<FileCopyDetails> {
 			return;
 		}
 
-		fileCopyDetails.setName(_getHashedFileName(fileCopyDetails));
-	}
-
-	private String _getHashedFileName(FileCopyDetails fileCopyDetails) {
-		HashValue hashValue = HashUtil.sha1(fileCopyDetails.getFile());
-
-		String fileName = fileCopyDetails.getName();
-
-		int index = fileName.lastIndexOf('.');
-
-		if (index == -1) {
-			return fileName + '.' + hashValue.asHexString();
-		}
-
-		String extension = fileName.substring(index + 1);
-		String shortFileName = fileName.substring(0, index);
-
-		return shortFileName + '.' + hashValue.asHexString() + '.' + extension;
+		fileCopyDetails.setName(
+			getHashedFileName(
+				fileCopyDetails.getName(),
+				HashUtil.sha1(fileCopyDetails.getFile())));
 	}
 
 	private final PathMatcher _pathMatcher;

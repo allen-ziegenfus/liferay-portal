@@ -6,8 +6,8 @@
 package com.liferay.gradle.plugins.workspace.internal.client.extension;
 
 import com.liferay.gradle.plugins.workspace.internal.util.StringUtil;
+import com.liferay.gradle.plugins.workspace.internal.util.copy.HashifyAction;
 import com.liferay.gradle.util.hash.HashUtil;
-import com.liferay.gradle.util.hash.HashValue;
 
 import java.io.File;
 import java.io.IOException;
@@ -416,20 +416,8 @@ public class ClientExtensionHashifier {
 				);
 			}
 
-			int extensionIndex = fileName.lastIndexOf('.');
-
-			String baseName = fileName;
-			String extension = "";
-
-			if (extensionIndex > 0) {
-				baseName = fileName.substring(0, extensionIndex);
-				extension = fileName.substring(extensionIndex);
-			}
-
-			HashValue hashValue = HashUtil.sha1(bytes);
-
-			hashedFileName =
-				baseName + "." + hashValue.asHexString() + extension;
+			hashedFileName = HashifyAction.getHashedFileName(
+				fileName, HashUtil.sha1(bytes));
 
 			Files.write(
 				new File(
