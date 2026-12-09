@@ -177,9 +177,10 @@ public class LiferayOAuth2ResourceServerEnableWebSecurity {
 			).toString();
 		}
 
-		if (clientId != _environment.getProperty(
-				externalReferenceCode + ".oauth2.headless.server.client.id")) {
+		String headlessServerClientId = _environment.getProperty(
+			externalReferenceCode + ".oauth2.headless.server.client.id");
 
+		if (headlessServerClientId != null) {
 			return null;
 		}
 
