@@ -124,6 +124,11 @@ public class CreateClientExtensionConfigTask extends DefaultTask {
 
 		String batchType = null;
 
+		if (_siteInitializerHeadlessAdminSite) {
+			_addBatchOAuthApplicationHeadlessServerScope(
+				"Liferay.Headless.Admin.Site.everything");
+		}
+
 		for (ClientExtension clientExtension : _clientExtensions) {
 			String type = clientExtension.type;
 
@@ -210,11 +215,13 @@ public class CreateClientExtensionConfigTask extends DefaultTask {
 		pluginPackageProperties.putIfAbsent("module-group-id", "liferay");
 
 		_writeToOutputFile(
-			ResourceUtil.readString(
-				ResourceUtil.getLocalFileResolver(getInputDockerfileFile()),
-				ResourceUtil.getClassLoaderResolver(
-					CreateClientExtensionConfigTask.class,
-					_getTemplatePath(classificationGrouping, "Dockerfile"))),
+			_addSiteInitializerHrefEnv(
+				ResourceUtil.readString(
+					ResourceUtil.getLocalFileResolver(getInputDockerfileFile()),
+					ResourceUtil.getClassLoaderResolver(
+						CreateClientExtensionConfigTask.class,
+						_getTemplatePath(
+							classificationGrouping, "Dockerfile")))),
 			getDockerFile(), substitutionMap);
 		_writeToOutputFile(
 			_getLCPJsonFileContent(classificationGrouping), getLcpJsonFile(),
@@ -302,6 +309,11 @@ public class CreateClientExtensionConfigTask extends DefaultTask {
 		return _type;
 	}
 
+	@Input
+	public boolean isSiteInitializerHeadlessAdminSite() {
+		return _siteInitializerHeadlessAdminSite;
+	}
+
 	public void setDockerFile(Object dockerFile) {
 		_dockerFile = dockerFile;
 	}
@@ -310,12 +322,46 @@ public class CreateClientExtensionConfigTask extends DefaultTask {
 		_lcpJsonFile = lcpJsonFile;
 	}
 
+	public void setSiteInitializerHeadlessAdminSite(
+		boolean siteInitializerHeadlessAdminSite) {
+
+		_siteInitializerHeadlessAdminSite = siteInitializerHeadlessAdminSite;
+	}
+
 	public void setType(String type) {
 		_type = type;
 	}
 
 	public void setVirtualInstanceId(String virtualInstanceId) {
 		_virtualInstanceId = virtualInstanceId;
+	}
+
+	private void _addBatchOAuthApplicationHeadlessServerScope(String scope) {
+		String batchOAuthApplicationHeadlessServerERC =
+			getBatchOAuthApplicationHeadlessServerERC();
+
+		for (ClientExtension clientExtension : _clientExtensions) {
+			if (!Objects.equals(
+					clientExtension.id,
+					batchOAuthApplicationHeadlessServerERC)) {
+
+				continue;
+			}
+
+			Object scopesObject = clientExtension.typeSettings.get("scopes");
+
+			List<Object> scopes = new ArrayList<>();
+
+			if (scopesObject instanceof List) {
+				scopes.addAll((List<?>)scopesObject);
+			}
+
+			if (!scopes.contains(scope)) {
+				scopes.add(scope);
+			}
+
+			clientExtension.typeSettings.put("scopes", scopes);
+		}
 	}
 
 	private void _addRequiredDeploymentContexts(
@@ -345,6 +391,26 @@ public class CreateClientExtensionConfigTask extends DefaultTask {
 			throw new GradleException(
 				"Unable to parse " + lcpJsonFile.getName(), ioException);
 		}
+	}
+
+	private String _addSiteInitializerHrefEnv(String dockerfileContent) {
+		if (!_siteInitializerHeadlessAdminSite || (dockerfileContent == null) ||
+			dockerfileContent.contains("LIFERAY_BATCH_SITE_INITIALIZER_HREF")) {
+
+			return dockerfileContent;
+		}
+
+		StringBuilder sb = new StringBuilder(dockerfileContent);
+
+		if (!dockerfileContent.endsWith("\n")) {
+			sb.append("\n");
+		}
+
+		sb.append("\nENV LIFERAY_BATCH_SITE_INITIALIZER_HREF=");
+		sb.append("/o/headless-admin-site/v1.0/sites");
+		sb.append("/{siteExternalReferenceCode}/site-initializer\n");
+
+		return sb.toString();
 	}
 
 	private Provider<RegularFile> _addTaskOutputFile(String path) {
@@ -395,6 +461,8 @@ public class CreateClientExtensionConfigTask extends DefaultTask {
 
 		try {
 			HashMap<String, Object> jsonMap = new HashMap<>();
+
+			jsonMap.put("membershipType", "open");
 
 			for (Map.Entry<String, Object> entry : typeSettings.entrySet()) {
 				String jsonMapKey =
@@ -976,6 +1044,9 @@ public class CreateClientExtensionConfigTask extends DefaultTask {
 					put("builtInTemplateKey", "templateKey");
 					put("builtInTemplateType", "templateType");
 					put("membershipType", "membershipType");
+					put(
+						"parentSiteExternalReferenceCode",
+						"parentSiteExternalReferenceCode");
 					put("parentSiteKey", "parentSiteKey");
 					put("siteExternalReferenceCode", "externalReferenceCode");
 					put("siteName", "name");
@@ -992,6 +1063,7 @@ public class CreateClientExtensionConfigTask extends DefaultTask {
 	private final ObjectMapper _objectMapper = new ObjectMapper();
 	private final Object _pluginPackagePropertiesFile;
 	private final Project _project = getProject();
+	private boolean _siteInitializerHeadlessAdminSite;
 	private Object _siteInitializerJsonFile;
 	private String _type = "frontend";
 	private String _virtualInstanceId;

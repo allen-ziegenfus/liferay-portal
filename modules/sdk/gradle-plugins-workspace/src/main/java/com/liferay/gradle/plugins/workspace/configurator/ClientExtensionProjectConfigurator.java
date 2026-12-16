@@ -38,6 +38,7 @@ import com.liferay.gradle.plugins.workspace.task.PushClientExtensionImageTask;
 import com.liferay.gradle.plugins.workspace.task.WriteLanguageBatchEngineDataTask;
 import com.liferay.gradle.util.ArrayUtil;
 import com.liferay.gradle.util.Validator;
+import com.liferay.project.templates.extensions.util.VersionUtil;
 
 import groovy.lang.Closure;
 
@@ -313,8 +314,21 @@ public class ClientExtensionProjectConfigurator
 									zip.into("site-initializer");
 								});
 							createClientExtensionConfigTaskProvider.configure(
-								task -> task.dependsOn(
-									BUILD_SITE_INITIALIZER_ZIP_TASK_NAME));
+								task -> {
+									task.dependsOn(
+										BUILD_SITE_INITIALIZER_ZIP_TASK_NAME);
+
+									if (!_isActiveProfile(
+											project, profileName)) {
+
+										return;
+									}
+
+									task.setSiteInitializerHeadlessAdminSite(
+										_isSiteInitializerHeadlessAdminSite(
+											clientExtension,
+											workspaceExtension));
+								});
 						}
 					}
 					catch (JsonProcessingException jsonProcessingException) {
@@ -1511,6 +1525,49 @@ public class ClientExtensionProjectConfigurator
 	private boolean _isLanguageProject(Project project) {
 		return _isLanguageProject(
 			project.getRootDir(), project.getProjectDir());
+	}
+
+	private boolean _isSiteInitializerHeadlessAdminSite(
+		ClientExtension clientExtension,
+		WorkspaceExtension workspaceExtension) {
+
+		if (clientExtension.typeSettings.containsKey("parentSiteKey")) {
+			return false;
+		}
+
+		String targetPlatformVersion =
+			workspaceExtension.getTargetPlatformVersion();
+
+		if (StringUtil.isBlank(targetPlatformVersion) ||
+			!VersionUtil.isLiferayQuarterlyVersion(targetPlatformVersion)) {
+
+			return false;
+		}
+
+		int majorVersion = VersionUtil.getMajorVersion(targetPlatformVersion);
+
+		if (majorVersion > 2026) {
+			return true;
+		}
+
+		if (majorVersion < 2026) {
+			return false;
+		}
+
+		if (VersionUtil.getMinorVersion(targetPlatformVersion) > 1) {
+			return true;
+		}
+
+		try {
+			if (VersionUtil.getMicroVersion(targetPlatformVersion) >= 3) {
+				return true;
+			}
+		}
+		catch (Exception exception) {
+			return false;
+		}
+
+		return false;
 	}
 
 	private void _registerClientExtensionId(

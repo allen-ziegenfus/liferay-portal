@@ -404,7 +404,12 @@
 										"restricted"
 									]
 								},
+								"parentSiteExternalReferenceCode": {
+									"description": "The external reference code of the parent site.",
+									"type": "string"
+								},
 								"parentSiteKey": {
+									"description": "Deprecated. Use parentSiteExternalReferenceCode instead.",
 									"type": "string"
 								},
 								"siteExternalReferenceCode": {
@@ -427,7 +432,7 @@
 							"type": "object"
 						}
 					],
-					"description": "Description for siteInitializer"
+					"description": "Creates or updates a site from the site-initializer directory. When the workspace targets DXP 2026.Q1.3 or later and parentSiteKey is not set, the site is sent to the headless-admin-site API, so the workspace target platform must not be newer than the DXP version the client extension is deployed to."
 				},
 				"staticContent": {
 					"description": "Description for staticContent"
