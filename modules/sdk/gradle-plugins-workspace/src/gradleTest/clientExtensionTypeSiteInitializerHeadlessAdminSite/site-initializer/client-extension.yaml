@@ -1,0 +1,14 @@
+oauth:
+    .serviceAddress: localhost:8080
+    .serviceScheme: http
+    name: oauth
+    scopes:
+        -   Liferay.Headless.Site.everything
+    type: oAuthApplicationHeadlessServer
+site-initializer:
+    name: Liferay Sample Site Initializer
+    oAuthApplicationHeadlessServer: oauth
+    parentSiteExternalReferenceCode: PARENT
+    siteExternalReferenceCode: SITE
+    siteName: Site Name
+    type: siteInitializer

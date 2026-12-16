@@ -1,0 +1,13 @@
+task runGradleTest
+
+runGradleTest {
+	dependsOn ":site-initializer:createClientExtensionConfig"
+
+	doLast {
+		Project siteInitializerProject = project(":site-initializer")
+
+		File dockerFile = siteInitializerProject.file("${siteInitializerProject.buildDir}/liferay-client-extension-build/Dockerfile")
+
+		assert dockerFile.text == "FROM liferay/batch:latest\n\nENV FOO=bar\n\nCOPY --chown=liferay:liferay /site-initializer /opt/liferay/site-initializer\n\nENV LIFERAY_BATCH_SITE_INITIALIZER_HREF=/o/headless-admin-site/v1.0/sites/{siteExternalReferenceCode}/site-initializer\n"
+	}
+}

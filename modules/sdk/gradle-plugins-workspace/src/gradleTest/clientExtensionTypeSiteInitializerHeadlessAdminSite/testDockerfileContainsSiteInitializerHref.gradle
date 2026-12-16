@@ -1,0 +1,35 @@
+import groovy.json.JsonSlurper
+
+task runGradleTest
+
+runGradleTest {
+	dependsOn ":site-initializer:createClientExtensionConfig"
+
+	doLast {
+		Project siteInitializerProject = project(":site-initializer")
+
+		File clientExtensionBuildDir = siteInitializerProject.file("${siteInitializerProject.buildDir}/liferay-client-extension-build")
+
+		File dockerFile = new File(clientExtensionBuildDir, "Dockerfile")
+
+		assert dockerFile.text.startsWith("FROM liferay/batch:latest")
+		assert dockerFile.text.endsWith("\nENV LIFERAY_BATCH_SITE_INITIALIZER_HREF=/o/headless-admin-site/v1.0/sites/{siteExternalReferenceCode}/site-initializer\n")
+
+		JsonSlurper jsonSlurper = new JsonSlurper()
+
+		Map lcpMap = jsonSlurper.parse(new File(clientExtensionBuildDir, "LCP.json"))
+
+		assert lcpMap.env.LIFERAY_BATCH_OAUTH_APP_ERC == "oauth"
+
+		Map siteMap = jsonSlurper.parse(new File(clientExtensionBuildDir, "site-initializer/site-initializer.json"))
+
+		assert siteMap.membershipType == "open"
+		assert siteMap.parentSiteExternalReferenceCode == "PARENT"
+
+		Map configMap = jsonSlurper.parse(new File(clientExtensionBuildDir, "site-initializer.client-extension-config.json"))
+
+		Map oAuthConfig = configMap.find { it.key.endsWith("~oauth") }.value
+
+		assert oAuthConfig.scopes == ["Liferay.Headless.Site.everything", "Liferay.Headless.Admin.Site.everything"]
+	}
+}

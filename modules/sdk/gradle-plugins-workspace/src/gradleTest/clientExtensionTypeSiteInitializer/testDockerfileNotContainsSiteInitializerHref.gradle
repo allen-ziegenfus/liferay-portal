@@ -1,0 +1,13 @@
+task runGradleTest
+
+runGradleTest {
+	dependsOn ":site-initializer:createClientExtensionConfig"
+
+	doLast {
+		Project siteInitializerProject = project(":site-initializer")
+
+		File dockerFile = siteInitializerProject.file("${siteInitializerProject.buildDir}/liferay-client-extension-build/Dockerfile")
+
+		assert !dockerFile.text.contains("LIFERAY_BATCH_SITE_INITIALIZER_HREF")
+	}
+}

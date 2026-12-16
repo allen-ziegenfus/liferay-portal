@@ -1,0 +1,29 @@
+import groovy.json.JsonSlurper
+
+task runGradleTest
+
+runGradleTest {
+	dependsOn ":site-initializer:createClientExtensionConfig"
+
+	doLast {
+		Project siteInitializerProject = project(":site-initializer")
+
+		File clientExtensionBuildDir = siteInitializerProject.file("${siteInitializerProject.buildDir}/liferay-client-extension-build")
+
+		File dockerFile = new File(clientExtensionBuildDir, "Dockerfile")
+
+		assert !dockerFile.text.contains("LIFERAY_BATCH_SITE_INITIALIZER_HREF")
+
+		JsonSlurper jsonSlurper = new JsonSlurper()
+
+		Map siteMap = jsonSlurper.parse(new File(clientExtensionBuildDir, "site-initializer/site-initializer.json"))
+
+		assert siteMap.membershipType == "open"
+
+		Map configMap = jsonSlurper.parse(new File(clientExtensionBuildDir, "site-initializer.client-extension-config.json"))
+
+		Map oAuthConfig = configMap.find { it.key.endsWith("~oauth") }.value
+
+		assert oAuthConfig.scopes == ["Liferay.Headless.Site.everything"]
+	}
+}
